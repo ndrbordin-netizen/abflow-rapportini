@@ -37,7 +37,7 @@ h2 { font-size: 1.2rem; }
 a { color: var(--primario); }
 
 .banner-demo {
-  position: sticky; top: 0; z-index: 50;
+  position: relative; z-index: 50;
   background: var(--secondario); color: #fff; text-align: center;
   font-weight: 600; font-size: 15px; padding: 6px 12px;
 }
@@ -47,7 +47,6 @@ a { color: var(--primario); }
   background: var(--primario); color: #fff;
   padding: 10px 16px; min-height: 56px;
 }
-.banner-demo + .barra { top: 32px; }
 .barra a { color: #fff; text-decoration: none; }
 .barra .titolo { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.1rem; flex: 1; }
 .barra .logo { height: 32px; width: auto; background: #fff; border-radius: 6px; padding: 2px; }
@@ -152,7 +151,9 @@ input:focus, select:focus, textarea:focus, .btn:focus-visible { outline: 3px sol
 .accesso .logo-grande { display: block; height: 64px; margin: 0 auto 16px; }
 .accesso h1 { text-align: center; }
 .demo-utenti { margin-top: 20px; }
-.demo-utenti button { width: 100%; margin-bottom: 8px; justify-content: space-between; }
+.demo-utenti button { width: 100%; margin-bottom: 8px; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 16px; text-align: left; }
+.demo-utenti button span { font-size: 15px; color: var(--testo-tenue); }
+.demo-utenti code { overflow-wrap: anywhere; }
 .demo-utenti code { font-size: 15px; }
 .visualmente-nascosto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .riga > div, .riga .quantita > div { min-width: 0; }

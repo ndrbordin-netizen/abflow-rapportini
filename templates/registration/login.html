@@ -22,7 +22,7 @@
     <p class="aiuto" style="margin-bottom:10px">Tocca un utente di prova per entrare.</p>
     {% for u in utenti_demo %}
     <button type="button" class="btn" data-email="{{ u.email }}" data-password="{{ u.password }}">
-      <span>{{ u.ruolo }}</span><code>{{ u.email }} / {{ u.password }}</code>
+      <span>{{ u.ruolo }}</span><code>{{ u.email }}</code><span>password: <code>{{ u.password }}</code></span>
     </button>
     {% endfor %}
   </div>

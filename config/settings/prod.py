@@ -20,3 +20,7 @@ SECURE_HSTS_SECONDS = 60 * 60 * 24 * 365
 SECURE_HSTS_INCLUDE_SUBDOMAINS = False
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
+
+# L'app vive su un solo sottodominio (rapportini.abflow.it): HSTS non va esteso agli altri
+# sottodomini di abflow.it né inserito nella lista di preload dei browser.
+SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]

@@ -1,0 +1,62 @@
+# Blueprint Render: web service, PostgreSQL e cron notturno che azzera la demo.
+# Su Render: New → Blueprint → scegli questa repository.
+envVarGroups:
+  - name: rapportini-comune
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEMO_MODE
+        value: "true"
+      - key: ALLOWED_HOSTS
+        value: rapportini.abflow.it
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://rapportini.abflow.it
+      # Storage S3 compatibile (Cloudflare R2 o Backblaze B2) per foto e firme: da compilare su Render.
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ENDPOINT_URL
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_REGION
+        value: auto
+
+databases:
+  - name: rapportini-db
+    databaseName: rapportini
+    user: rapportini
+    region: frankfurt
+    plan: basic-256mb
+
+services:
+  - type: web
+    name: rapportini
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    healthCheckPath: /salute/
+    envVars:
+      - fromGroup: rapportini-comune
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rapportini-db
+          property: connectionString
+
+  # Ogni notte alle 03:00 ora italiana d'inverno (02:00 UTC; d'estate sono le 04:00).
+  - type: cron
+    name: rapportini-reset-demo
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    schedule: "0 2 * * *"
+    dockerCommand: python manage.py reset_demo
+    envVars:
+      - fromGroup: rapportini-comune
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rapportini-db
+          property: connectionString
