@@ -78,7 +78,11 @@
   opzioni(selCliente, conf.clienti, "Scegli il cliente…", es && es.cliente);
   selCliente.addEventListener("change", function () { aggiornaCantieri(null); });
   aggiornaCantieri(es && es.cantiere);
-  $("#campo-data").value = es ? es.data : conf.oggi;
+  function oggiLocale() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  $("#campo-data").value = es ? es.data : oggiLocale();
   $("#campo-note").value = es ? es.note : "";
   $("#campo-firma-nome").value = es ? es.firma_nome : "";
 
@@ -313,11 +317,10 @@
         dati: dati,
         foto: stato.fotoNuove.map(function (f, i) { return { blob: f.blob, nome: "foto-" + (i + 1) + ".jpg" }; }),
         firma: ris[1],
+        utente_id: conf.utente.id,
         descrizione: (selCliente.selectedOptions[0] || {}).textContent + " – " + dati.data.split("-").reverse().join("/"),
       };
-      return window.Coda ? Coda.salvaEInvia(pacchetto) : Rapportini.inviaPacchetto(pacchetto).then(function (r) {
-        return { esito: r.status < 300 ? "inviato" : "errore", risposta: r };
-      }, function () { return { esito: "rete" }; });
+      return Coda.salvaEInvia(pacchetto);
     }).then(function (ris) {
       if (ris.esito === "inviato") {
         var j = ris.risposta.json;

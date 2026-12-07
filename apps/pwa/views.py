@@ -166,6 +166,7 @@ def service_worker(request):
             "risorse": json.dumps([
                 static("css/app.css"),
                 static("js/app.js"),
+                static("js/coda.js"),
                 static("js/modulo.js"),
                 static("js/firma.js"),
                 static("js/foto.js"),
@@ -178,6 +179,7 @@ def service_worker(request):
                 static("fonts/space-grotesk-latin-500-normal.woff2"),
                 static("fonts/space-grotesk-latin-700-normal.woff2"),
             ]),
+            "url_coda": static("js/coda.js"),
         },
         content_type="application/javascript",
     )

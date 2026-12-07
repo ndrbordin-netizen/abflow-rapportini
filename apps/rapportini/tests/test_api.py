@@ -241,3 +241,24 @@ class PagineAppTest(TestCase):
         r = self.client.get(reverse("pwa:service_worker"))
         self.assertEqual(r["Content-Type"], "application/javascript")
         self.assertEqual(r["Service-Worker-Allowed"], "/")
+
+
+class OfflineTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.a = crea_azienda_completa("a")
+
+    def test_csrf_indica_l_utente_per_non_inviare_la_coda_di_un_altro(self):
+        self.assertIsNone(self.client.get(reverse("rapportini:api_csrf")).json()["utente_id"])
+        self.client.force_login(self.a["operatore"])
+        j = self.client.get(reverse("rapportini:api_csrf")).json()
+        self.assertEqual(j["utente_id"], self.a["operatore"].pk)
+        self.assertTrue(j["csrf"])
+
+    def test_service_worker_include_la_coda_e_il_background_sync(self):
+        r = self.client.get(reverse("pwa:service_worker"))
+        testo = r.content.decode()
+        self.assertIn("importScripts(", testo)
+        self.assertIn("coda.js", testo)
+        self.assertIn('"invia-rapportini"', testo)
+        self.assertIn("no-cache", r["Cache-Control"])

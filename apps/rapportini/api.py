@@ -22,7 +22,12 @@ def _richiede_operatore(vista):
 @require_GET
 def csrf(request):
     """Restituisce un token CSRF aggiornato (serve anche al service worker)."""
-    return JsonResponse({"csrf": get_token(request), "autenticato": request.user.is_authenticated})
+    autenticato = request.user.is_authenticated
+    return JsonResponse({
+        "csrf": get_token(request),
+        "autenticato": autenticato,
+        "utente_id": request.user.pk if autenticato else None,
+    })
 
 
 @require_POST

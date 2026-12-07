@@ -6,14 +6,21 @@ const CACHE_PAGINE = "rapportini-pagine";
 const RISORSE = {{ risorse|safe }};
 const PAGINE_APP = ["/app/", "/app/nuovo/", "/app/offline/"];
 
+// Scarica le pagine principali dell'app (con i dati dell'utente collegato) per usarle senza rete.
+async function precaricaPagine() {
+  const pagine = await caches.open(CACHE_PAGINE);
+  await Promise.all(PAGINE_APP.map((url) =>
+    fetch(url, { credentials: "same-origin", cache: "no-store" })
+      .then((r) => { if (r.ok && !r.redirected) return pagine.put(url, r); })
+      .catch(() => {})
+  ));
+}
+
 self.addEventListener("install", (evento) => {
   evento.waitUntil((async () => {
     const cache = await caches.open(CACHE_STATICA);
     await cache.addAll(RISORSE);
-    const pagine = await caches.open(CACHE_PAGINE);
-    await Promise.all(PAGINE_APP.map((url) =>
-      fetch(url, { credentials: "same-origin" }).then((r) => { if (r.ok && !r.redirected) return pagine.put(url, r); }).catch(() => {})
-    ));
+    await precaricaPagine();
     await self.skipWaiting();
   })());
 });
@@ -63,4 +70,19 @@ self.addEventListener("fetch", (evento) => {
     })());
   }
 });
-{% block coda %}{% endblock %}
+// ------------------------------------------------------------------ invio offline
+importScripts("{{ url_coda }}");
+
+// Background Sync (Chrome/Android): il sistema risveglia il service worker quando torna la rete.
+self.addEventListener("sync", (evento) => {
+  if (evento.tag === "invia-rapportini") {
+    evento.waitUntil(self.Coda.inviaTutti().then((r) => {
+      if (r && r.rimasti && r.inviati === 0) throw new Error("Ancora senza rete");
+    }));
+  }
+});
+
+self.addEventListener("message", (evento) => {
+  if (evento.data && evento.data.tipo === "invia") evento.waitUntil(self.Coda.inviaTutti());
+  if (evento.data && evento.data.tipo === "precarica") evento.waitUntil(precaricaPagine());
+});

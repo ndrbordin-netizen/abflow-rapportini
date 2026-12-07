@@ -23,7 +23,7 @@
     <a href="{% url 'smista' %}" class="titolo">{% if azienda.logo %}<img class="logo" src="{% url 'rapportini:file_logo' %}" alt="">{% endif %} {% if azienda %}{{ azienda.ragione_sociale }}{% else %}Rapportini{% endif %}</a>
     <span class="coda" id="indicatore-coda" aria-live="polite"></span>
     {% if user.is_authenticated %}
-    <form method="post" action="{% url 'esci' %}">{% csrf_token %}<button class="btn btn-piccolo btn-scuro" type="submit">Esci</button></form>
+    <form method="post" action="{% url 'esci' %}" id="form-esci">{% csrf_token %}<button class="btn btn-piccolo btn-scuro" type="submit">Esci</button></form>
     {% endif %}
   </header>
   <div class="rete-assente" id="avviso-rete" role="status">Senza rete: i rapportini restano sul telefono e partono da soli quando torna la connessione.</div>
@@ -32,6 +32,7 @@
     {% for m in messages %}<div class="messaggio messaggio-{{ m.tags }}" role="alert">{{ m }}</div>{% endfor %}
     {% block contenuto %}{% endblock %}
   </main>
+  {% if user.is_authenticated %}<script src="{% static 'js/coda.js' %}"></script>{% endif %}
   <script src="{% static 'js/app.js' %}"></script>
   {% block script %}{% endblock %}
 </body>
