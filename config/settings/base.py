@@ -126,7 +126,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
 # Foto e firme: mai servite direttamente, solo tramite viste che controllano l'azienda.
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = os.environ.get("MEDIA_ROOT") or str(BASE_DIR / "media")  # in Docker: /app/media (volume)
 MEDIA_URL = "/media-non-pubblico/"
 
 S3_BUCKET = os.environ.get("S3_BUCKET", "")

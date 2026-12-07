@@ -3,7 +3,7 @@
 Web app per compilare rapportini di lavoro dal telefono e gestirli in ufficio.
 Specifica completa: [SPEC-rapportini.md](SPEC-rapportini.md).
 
-Stack: Python 3.12+, Django 5.2, PostgreSQL, PWA servita da Django, deploy su Render.
+Stack: Python 3.12+, Django 5.2, PostgreSQL, PWA servita da Django, deploy con Docker (Coolify, Render o server proprio).
 
 ## Avvio in locale
 
@@ -61,6 +61,40 @@ Utenti di prova (password `demo`): `ufficio@demo.abflow.it` (titolare), `operato
 (operatore), `caposquadra@demo.abflow.it`, `luca@demo.abflow.it`, `giulia@demo.abflow.it`.
 In modalità demo le loro password non si possono cambiare e gli account non si possono cancellare.
 `reset_demo` rifiuta di partire se `DEMO_MODE` non è `true` (salvo `--forza`).
+
+## Pubblicazione della demo su Coolify
+
+Coolify costruisce l'immagine dal `Dockerfile` nella radice della repository. Al primo avvio il
+container applica le migrazioni, crea la demo (solo con `DEMO_MODE=true` e database vuoto) e avvia
+gunicorn sulla porta 8000.
+
+1. **Database.** In Coolify: *+ New → Database → PostgreSQL* (versione 16), nello stesso progetto e
+   server dell'app. Avvialo e copia la **Postgres URL (internal)**: sarà il valore di `DATABASE_URL`.
+2. **Applicazione.** *+ New → Application → GitHub* (o *Public Repository*), repository
+   `ndrbordin-netizen/abflow-rapportini`, branch `main`, **Build Pack: Dockerfile**.
+3. **Generale.**
+   - *Domains*: `https://rapportini.abflow.it`
+   - *Ports Exposes*: `8000`
+4. **Variabili d'ambiente.** Scheda *Environment Variables*: quelle elencate in `.env.example`
+   (vedi sotto per i valori della demo).
+5. **Volume per foto e firme.** Scheda *Persistent Storage → + Add → Volume Mount*:
+   - *Name*: `rapportini-media`
+   - *Destination Path*: `/app/media`
+
+   Usa un *Volume Mount*, non un *Bind Mount*: così la cartella resta scrivibile dall'utente non root del container.
+6. **Controllo di salute.** Scheda *Healthcheck*: attivo, *Path* `/health/`, *Port* `8000`, *Scheme* `http`.
+   (L'immagine ha anche un `HEALTHCHECK` proprio con lo stesso indirizzo.)
+7. **Azzeramento notturno.** Scheda *Scheduled Tasks → + Add*:
+   - *Name*: `reset-demo`
+   - *Command*: `python manage.py reset_demo`
+   - *Frequency*: `0 3 * * *`
+
+   L'ora segue il fuso del server impostato in Coolify (*Servers → il tuo server → General → Timezone*).
+   Mettilo su `Europe/Rome` perché l'azzeramento sia alle 03:00 italiane; con UTC usa `0 2 * * *`.
+8. **DNS.** Record `A rapportini` → IP del server Coolify. Il certificato HTTPS lo ottiene Coolify.
+9. **Deploy.** Premi *Deploy*. Quando è finito, `https://rapportini.abflow.it/health/` risponde `ok`.
+
+Ogni push su `main` può fare il deploy in automatico (opzione *Auto Deploy* dell'app su Coolify).
 
 ## Pubblicazione della demo su un server Aruba
 

@@ -1,5 +1,6 @@
 from django.core.management.base import BaseCommand, CommandError
 
+from apps.aziende.models import Azienda
 from apps.demo.dati import EMAIL_DEMO, PASSWORD_DEMO, crea_demo
 
 
@@ -10,8 +11,15 @@ class Command(BaseCommand):
         parser.add_argument("--rapportini", type=int, default=60)
         parser.add_argument("--seme", type=int, default=2027, help="Seme casuale (stessi dati a ogni esecuzione)")
         parser.add_argument("--senza-foto", action="store_true")
+        parser.add_argument(
+            "--se-vuoto", action="store_true",
+            help="Crea la demo solo se nel database non c'è ancora nessuna azienda (usato all'avvio del container)",
+        )
 
     def handle(self, *args, **opz):
+        if opz["se_vuoto"] and Azienda.objects.exists():
+            self.stdout.write("Il database contiene già dati: seed_demo non fa nulla.")
+            return
         try:
             azienda = crea_demo(seme=opz["seme"], numero_rapportini=opz["rapportini"], con_foto=not opz["senza_foto"])
         except ValueError as e:

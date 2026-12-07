@@ -9,6 +9,11 @@ class SaluteTest(TestCase):
         self.assertEqual(r.content, b"ok")
 
     @override_settings(ALLOWED_HOSTS=["rapportini.abflow.it"], SECURE_SSL_REDIRECT=True)
+    def test_health_per_coolify(self):
+        r = self.client.get("/health/", HTTP_HOST="localhost:8000")
+        self.assertEqual(r.status_code, 200)
+
+    @override_settings(ALLOWED_HOSTS=["rapportini.abflow.it"], SECURE_SSL_REDIRECT=True)
     def test_le_altre_pagine_passano_a_https(self):
         r = self.client.get("/accedi/", HTTP_HOST="rapportini.abflow.it")
         self.assertEqual(r.status_code, 301)

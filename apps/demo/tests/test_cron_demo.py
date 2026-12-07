@@ -1,8 +1,12 @@
+from io import StringIO
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from django.core.management import CommandError, call_command
-from django.test import SimpleTestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
+
+from apps.aziende.tests.fabbrica import crea_azienda_completa
+from apps.demo.dati import azienda_demo
 
 from apps.demo.management.commands.cron_demo import leggi_ora, prossima_esecuzione
 
@@ -35,3 +39,16 @@ class ProssimaEsecuzioneTest(SimpleTestCase):
     def test_non_parte_senza_demo_mode(self):
         with self.assertRaises(CommandError):
             call_command("cron_demo")
+
+
+class SeedSeVuotoTest(TestCase):
+    def test_crea_solo_a_database_vuoto(self):
+        crea_azienda_completa("A")
+        uscita = StringIO()
+        call_command("seed_demo", "--se-vuoto", "--senza-foto", stdout=uscita)
+        self.assertIsNone(azienda_demo())
+        self.assertIn("già dati", uscita.getvalue())
+
+    def test_database_vuoto_crea_la_demo(self):
+        call_command("seed_demo", "--se-vuoto", "--senza-foto", "--rapportini", "5", stdout=StringIO())
+        self.assertIsNotNone(azienda_demo())
