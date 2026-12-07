@@ -10,6 +10,8 @@ from apps.anagrafiche.models import Attivita, Cantiere, Cliente, Mezzo
 from apps.aziende.models import ImpostazioniAzienda, Unita
 from apps.utenti.models import Ruolo, Squadra, Utente
 
+from apps.demo.protezione import account_protetto
+
 from .admin_rapportini import RapportinoAdmin  # noqa: F401  (registra i rapportini)
 from .sito import AdminAzienda, InlineAzienda, sito_ufficio
 
@@ -137,9 +139,25 @@ class UtenteUfficioAdmin(UserAdmin):
         return self._e_titolare(request, obj)
 
     def has_delete_permission(self, request, obj=None):
-        if obj is not None and obj.pk == request.user.pk:
+        if obj is not None and (obj.pk == request.user.pk or account_protetto(obj)):
             return False
         return self._e_titolare(request, obj)
+
+    def get_readonly_fields(self, request, obj=None):
+        campi = super().get_readonly_fields(request, obj)
+        if account_protetto(obj):
+            campi = tuple(campi) + ("username", "email", "ruolo", "is_active")
+        return campi
+
+    def user_change_password(self, request, id, form_url=""):
+        utente = self.get_object(request, id)
+        if account_protetto(utente):
+            from django.contrib import messages
+            from django.shortcuts import redirect
+
+            messages.warning(request, "Nella demo la password degli utenti di prova non si può cambiare.")
+            return redirect("ufficio:utenti_utente_change", id)
+        return super().user_change_password(request, id, form_url)
 
     def save_model(self, request, obj, form, change):
         obj.azienda_id = request.user.azienda_id

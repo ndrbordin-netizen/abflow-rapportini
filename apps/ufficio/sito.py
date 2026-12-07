@@ -23,6 +23,16 @@ class SitoUfficio(admin.AdminSite):
             return redirect("smista")
         return redirect_to_login(request.get_full_path())
 
+    def password_change(self, request, extra_context=None):
+        from apps.demo.protezione import account_protetto
+
+        if account_protetto(request.user):
+            from django.contrib import messages
+
+            messages.warning(request, "Nella demo la password degli utenti di prova non si può cambiare.")
+            return redirect("ufficio:index")
+        return super().password_change(request, extra_context)
+
     def each_context(self, request):
         contesto = super().each_context(request)
         azienda = getattr(request, "azienda", None)
