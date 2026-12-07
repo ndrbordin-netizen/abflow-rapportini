@@ -324,4 +324,5 @@ class RapportinoAdmin(AdminAzienda):
     def changelist_view(self, request, extra_context=None):
         extra_context = extra_context or {}
         extra_context["da_approvare"] = self.get_queryset(request).filter(stato=Stato.INVIATO).count()
+        extra_context.setdefault("title", "Rapportini")
         return super().changelist_view(request, extra_context)

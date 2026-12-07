@@ -1,5 +1,5 @@
 {% extends "admin/base_site.html" %}{% load l10n %}
-{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'ufficio:index' %}">Home</a> › <a href="{% url 'ufficio:rapportini_rapportino_changelist' %}">Rapportini</a> › {{ r.numero }}</div>{% endblock %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'ufficio:index' %}">Pagina iniziale</a> › <a href="{% url 'ufficio:rapportini_rapportino_changelist' %}">Rapportini</a> › {{ r.numero }}</div>{% endblock %}
 {% block content %}
 <div id="content-main">
   <p><span class="stato stato-{{ r.stato }}">{{ r.get_stato_display }}</span>
@@ -24,7 +24,7 @@
     <form method="post" action="{% url 'ufficio:rapportini_rimanda' r.pk %}" style="padding:12px">{% csrf_token %}
       <label for="nota">Nota per l'operatore (obbligatoria)</label><br>
       <textarea name="nota" id="nota" rows="3" cols="70" required placeholder="Per esempio: manca il mezzo usato nel pomeriggio"></textarea><br>
-      <button type="submit" class="button" style="margin-top:8px">Rimanda da correggere</button>
+      <div class="pulsanti-azione" style="margin-top:8px"><button type="submit" class="button">Rimanda da correggere</button></div>
     </form>
   </fieldset>
   {% endif %}

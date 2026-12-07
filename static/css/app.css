@@ -93,12 +93,18 @@ input:focus, select:focus, textarea:focus, .btn:focus-visible { outline: 3px sol
 .riga { display: grid; gap: 8px; align-items: end; padding: 10px 0; border-bottom: 1px dashed #D1D5DB; }
 .riga:last-of-type { border-bottom: 0; }
 .riga-attivita { grid-template-columns: 1fr 150px; }
-.riga-attivita .quantita { grid-column: 1 / 2; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.riga-attivita .quantita { grid-column: 1 / 2; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 8px; }
 .riga-attivita > div:last-child { justify-self: end; }
 .ore-passi { min-width: 0; }
 .ore-passi input { width: 100%; min-width: 0; padding: 0 4px; }
 .riga-due { grid-template-columns: 1fr 96px 52px; }
-.riga-materiale { grid-template-columns: 1fr 90px 90px 52px; }
+/* Materiali: descrizione su tutta la riga, sotto quantità, unità ed elimina (sul telefono non ci stanno in quattro). */
+.riga-materiale { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 52px; }
+.riga-materiale > div:first-child { grid-column: 1 / -1; }
+@media (min-width: 600px) {
+  .riga-materiale { grid-template-columns: minmax(0, 1fr) 110px 110px 52px; }
+  .riga-materiale > div:first-child { grid-column: auto; }
+}
 .riga label { margin-top: 0; font-size: 15px; }
 .ore-passi { display: flex; align-items: stretch; }
 .ore-passi input { text-align: center; border-radius: 0; border-left: 0; border-right: 0; min-width: 0; }
