@@ -1,0 +1,69 @@
+{% extends "admin/base_site.html" %}{% load l10n %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'ufficio:index' %}">Home</a> › <a href="{% url 'ufficio:rapportini_rapportino_changelist' %}">Rapportini</a> › {{ r.numero }}</div>{% endblock %}
+{% block content %}
+<div id="content-main">
+  <p><span class="stato stato-{{ r.stato }}">{{ r.get_stato_display }}</span>
+    {% if r.nota_ufficio %} · Nota per l'operatore: <em>{{ r.nota_ufficio }}</em>{% endif %}</p>
+  {% for a in avvisi %}<p class="errornote" style="background:#FEF3C7;color:#78350F;border-color:#F59E0B">{{ a }}</p>{% endfor %}
+
+  <div class="pulsanti-azione">
+    {% if r.stato == "inviato" %}
+    <form method="post" action="{% url 'ufficio:rapportini_approva' r.pk %}">{% csrf_token %}
+      <button type="submit" class="button default">Approva</button>
+      <button type="submit" class="button" name="prossimo" value="1">Approva e passa al prossimo</button>
+    </form>
+    {% endif %}
+    <a class="button" href="{% url 'ufficio:rapportini_pdf' r.pk %}" target="_blank">PDF</a>
+    <a class="button" href="{% url 'ufficio:rapportini_pdf' r.pk %}?scarica=1">Scarica PDF</a>
+    <a class="button" href="{% url 'ufficio:rapportini_rapportino_change' r.pk %}">Modifica</a>
+  </div>
+
+  {% if r.stato == "inviato" or r.stato == "approvato" %}
+  <fieldset class="module aligned">
+    <h2>Rimanda all'operatore da correggere</h2>
+    <form method="post" action="{% url 'ufficio:rapportini_rimanda' r.pk %}" style="padding:12px">{% csrf_token %}
+      <label for="nota">Nota per l'operatore (obbligatoria)</label><br>
+      <textarea name="nota" id="nota" rows="3" cols="70" required placeholder="Per esempio: manca il mezzo usato nel pomeriggio"></textarea><br>
+      <button type="submit" class="button" style="margin-top:8px">Rimanda da correggere</button>
+    </form>
+  </fieldset>
+  {% endif %}
+
+  <div class="module">
+    <h2>Dati</h2>
+    <table style="width:100%">
+      <tr><th>Data</th><td>{{ r.data|date:"d/m/Y" }}</td></tr>
+      <tr><th>Cliente</th><td>{{ r.cliente }}</td></tr>
+      <tr><th>Cantiere</th><td>{{ r.cantiere }}</td></tr>
+      <tr><th>Compilato da</th><td>{{ r.compilato_da }}</td></tr>
+      {% if r.inviato_il %}<tr><th>Inviato il</th><td>{{ r.inviato_il|date:"d/m/Y H:i" }}</td></tr>{% endif %}
+      {% if r.approvato_il %}<tr><th>Approvato il</th><td>{{ r.approvato_il|date:"d/m/Y H:i" }} da {{ r.approvato_da }}</td></tr>{% endif %}
+      {% if r.note %}<tr><th>Note</th><td>{{ r.note|linebreaksbr }}</td></tr>{% endif %}
+    </table>
+  </div>
+
+  <div class="module"><h2>Attività svolte</h2><table style="width:100%">
+    <tr><th>Attività</th><th class="num">Ore</th><th class="num">Quantità</th><th class="num">Importo stimato</th></tr>
+    {% for x in righe_attivita %}<tr><td>{{ x.attivita }}</td><td class="num">{{ x.ore|floatformat:2 }}</td><td class="num">{% if x.quantita is not None %}{{ x.quantita|floatformat:"-2" }} {{ x.get_unita_display|lower }}{% endif %}</td><td class="num">{% with imp=x.importo_stimato %}{% if imp is not None %}{{ imp|floatformat:2 }} €{% endif %}{% endwith %}</td></tr>{% endfor %}
+  </table></div>
+
+  {% if righe_operatori %}<div class="module"><h2>Operatori presenti</h2><table style="width:100%">
+    {% for x in righe_operatori %}<tr><td>{{ x.operatore }}</td><td class="num">{{ x.ore|floatformat:2 }} h</td></tr>{% endfor %}
+  </table></div>{% endif %}
+  {% if righe_mezzi %}<div class="module"><h2>Mezzi e attrezzature</h2><table style="width:100%">
+    {% for x in righe_mezzi %}<tr><td>{{ x.mezzo }}</td><td class="num">{{ x.ore|floatformat:2 }} h</td></tr>{% endfor %}
+  </table></div>{% endif %}
+  {% if righe_materiali %}<div class="module"><h2>Materiali</h2><table style="width:100%">
+    {% for x in righe_materiali %}<tr><td>{{ x.descrizione }}</td><td class="num">{% if x.quantita is not None %}{{ x.quantita|floatformat:"-2" }} {{ x.unita }}{% endif %}</td></tr>{% endfor %}
+  </table></div>{% endif %}
+
+  {% if foto %}<div class="module"><h2>Foto</h2><div style="display:flex;gap:8px;flex-wrap:wrap;padding:8px">
+    {% for f in foto %}<a href="{% url 'rapportini:file_foto' f.pk %}" target="_blank"><img src="{% url 'rapportini:file_foto' f.pk %}" style="height:120px;border-radius:6px" alt="Foto {{ forloop.counter }}"></a>{% endfor %}
+  </div></div>{% endif %}
+
+  <div class="module"><h2>Firma</h2><div style="padding:8px">
+    {% if r.firma_immagine %}<img src="{% url 'rapportini:file_firma' r.pk %}" style="max-height:140px;background:#fff;border:1px solid #ddd" alt="Firma"><br>{% endif %}
+    {{ r.firma_nome|default:"Non firmato" }}{% if r.firmato_il %} – {{ r.firmato_il|date:"d/m/Y H:i" }}{% endif %}
+  </div></div>
+</div>
+{% endblock %}

@@ -10,8 +10,9 @@ class SitoUfficio(admin.AdminSite):
     site_header = "Ufficio"
     site_title = "Rapportini – Ufficio"
     index_title = "Pannello ufficio"
-    enable_nav_sidebar = True
+    enable_nav_sidebar = False
     site_url = None
+    index_template = "ufficio/index.html"
 
     def has_permission(self, request):
         utente = request.user

@@ -1,0 +1,11 @@
+{% extends "admin/change_form.html" %}
+{% block object-tools-items %}
+  {% if original.pk %}
+  <li><a href="{% url 'ufficio:rapportini_revisione' original.pk %}">{% if original.stato == "inviato" %}Approva o rimanda{% else %}Revisione{% endif %}</a></li>
+  <li><a href="{% url 'ufficio:rapportini_pdf' original.pk %}" target="_blank">PDF</a></li>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}
+{% block form_top %}
+  {% if original.stato == "approvato" %}<p class="errornote" style="background:#FEF3C7;color:#78350F;border-color:#F59E0B">Rapportino già approvato: ogni modifica viene registrata (chi, quando, cosa).</p>{% endif %}
+{% endblock %}

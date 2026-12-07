@@ -1,0 +1,10 @@
+{% extends "admin/index.html" %}
+{% block content %}
+<div class="pulsanti-azione">
+  <a class="button default" href="{% url 'ufficio:rapportini_rapportino_changelist' %}?stato__exact=inviato">Rapportini da approvare</a>
+  <a class="button" href="{% url 'ufficio:rapportini_rapportino_changelist' %}">Tutti i rapportini</a>
+  <a class="button" href="{% url 'ufficio:rapportini_riepilogo' %}">Riepilogo mensile</a>
+  <a class="button" href="{% url 'ufficio:aziende_impostazioniazienda_changelist' %}">Impostazioni azienda</a>
+</div>
+{{ block.super }}
+{% endblock %}

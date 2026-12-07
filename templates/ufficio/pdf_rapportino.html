@@ -1,0 +1,108 @@
+{% load l10n %}<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Rapportino {{ r.numero }}</title>
+<style>
+  @font-face { font-family: "Inter"; font-weight: 400; src: url("fonts/inter-latin-400-normal.woff2"); }
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("fonts/inter-latin-600-normal.woff2"); }
+  @font-face { font-family: "Space Grotesk"; font-weight: 700; src: url("fonts/space-grotesk-latin-700-normal.woff2"); }
+  @page {
+    size: A4; margin: 16mm 14mm 18mm;
+    @bottom-left { content: "{{ azienda.ragione_sociale|escapejs }} – Rapportino {{ r.numero }}"; font: 8pt "Inter"; color: #6B7280; }
+    @bottom-right { content: "Pagina " counter(page) " di " counter(pages); font: 8pt "Inter"; color: #6B7280; }
+  }
+  body { font: 10pt/1.4 "Inter", sans-serif; color: #111827; }
+  h1, h2 { font-family: "Space Grotesk", sans-serif; color: {{ azienda.colore_primario }}; margin: 0; }
+  h1 { font-size: 18pt; }
+  h2 { font-size: 11pt; margin: 14px 0 6px; padding-bottom: 3px; border-bottom: 2px solid {{ azienda.colore_secondario }}; }
+  .testata { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 12px; }
+  .logo { max-height: 22mm; max-width: 60mm; }
+  .azienda { font-size: 9pt; color: #374151; text-align: right; }
+  .stato { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 8.5pt; font-weight: 600; background: #E5E7EB; }
+  .stato-approvato { background: #D1FAE5; color: #065F46; }
+  .stato-inviato { background: #DBEAFE; color: #1E3A8A; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #E5E7EB; vertical-align: top; }
+  th { font-weight: 600; color: #4B5563; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .03em; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .dati td:first-child { width: 32%; color: #4B5563; }
+  .foto { display: flex; flex-wrap: wrap; gap: 6px; }
+  .foto img { width: 42mm; height: 32mm; object-fit: cover; border-radius: 2mm; border: 1px solid #E5E7EB; }
+  .firma img { max-width: 80mm; max-height: 35mm; border-bottom: 1px solid #9CA3AF; }
+  .nota { color: #374151; white-space: pre-line; }
+  .piede { margin-top: 18px; font-size: 8pt; color: #6B7280; }
+</style>
+</head>
+<body>
+  <div class="testata">
+    <div>
+      {% if logo %}<img class="logo" src="{{ logo }}" alt=""><br>{% endif %}
+      <h1>Rapportino {% if r.progressivo %}n. {{ r.numero }}{% else %}(bozza){% endif %}</h1>
+      <span class="stato stato-{{ r.stato }}">{{ r.get_stato_display }}</span>
+    </div>
+    <div class="azienda">
+      <strong>{{ azienda.ragione_sociale }}</strong><br>
+      {% if azienda.piva %}P.IVA {{ azienda.piva }}{% endif %}
+    </div>
+  </div>
+
+  <table class="dati">
+    <tr><td>Data del lavoro</td><td><strong>{{ r.data|date:"d/m/Y" }}</strong></td></tr>
+    <tr><td>Cliente</td><td>{{ r.cliente.nome }}{% if r.cliente.indirizzo %}<br><small>{{ r.cliente.indirizzo }}</small>{% endif %}</td></tr>
+    <tr><td>Cantiere / appezzamento</td><td>{{ r.cantiere }}{% if r.cantiere.indirizzo %}<br><small>{{ r.cantiere.indirizzo }}</small>{% endif %}</td></tr>
+    <tr><td>Compilato da</td><td>{{ r.compilato_da }}</td></tr>
+    {% if r.inviato_il %}<tr><td>Inviato il</td><td>{{ r.inviato_il|date:"d/m/Y H:i" }}</td></tr>{% endif %}
+    {% if r.approvato_il %}<tr><td>Approvato il</td><td>{{ r.approvato_il|date:"d/m/Y H:i" }}{% if r.approvato_da %} da {{ r.approvato_da }}{% endif %}</td></tr>{% endif %}
+    {% if r.lat and r.lng %}<tr><td>Posizione GPS</td><td>{{ r.lat|unlocalize }}, {{ r.lng|unlocalize }}</td></tr>{% endif %}
+  </table>
+
+  <h2>Attività svolte</h2>
+  <table>
+    <tr><th>Attività</th><th class="num">Ore</th><th class="num">Quantità</th></tr>
+    {% for x in righe_attivita %}
+    <tr><td>{{ x.attivita.nome }}</td><td class="num">{{ x.ore|floatformat:2 }}</td><td class="num">{% if x.quantita is not None %}{{ x.quantita|floatformat:"-2" }} {{ x.get_unita_display|lower }}{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="3">Nessuna attività indicata.</td></tr>{% endfor %}
+  </table>
+
+  {% if righe_operatori %}
+  <h2>Operatori presenti</h2>
+  <table>
+    <tr><th>Operatore</th><th class="num">Ore</th></tr>
+    {% for x in righe_operatori %}<tr><td>{{ x.operatore }}</td><td class="num">{{ x.ore|floatformat:2 }}</td></tr>{% endfor %}
+  </table>
+  {% endif %}
+
+  {% if righe_mezzi %}
+  <h2>Mezzi e attrezzature</h2>
+  <table>
+    <tr><th>Mezzo</th><th class="num">Ore di utilizzo</th></tr>
+    {% for x in righe_mezzi %}<tr><td>{{ x.mezzo }}{% if x.mezzo.targa %} ({{ x.mezzo.targa }}){% endif %}</td><td class="num">{{ x.ore|floatformat:2 }}</td></tr>{% endfor %}
+  </table>
+  {% endif %}
+
+  {% if righe_materiali %}
+  <h2>Materiali usati</h2>
+  <table>
+    <tr><th>Descrizione</th><th class="num">Quantità</th></tr>
+    {% for x in righe_materiali %}<tr><td>{{ x.descrizione }}</td><td class="num">{% if x.quantita is not None %}{{ x.quantita|floatformat:"-2" }} {{ x.unita }}{% endif %}</td></tr>{% endfor %}
+  </table>
+  {% endif %}
+
+  {% if r.note %}<h2>Note</h2><p class="nota">{{ r.note }}</p>{% endif %}
+
+  {% if foto %}
+  <h2>Foto</h2>
+  <div class="foto">{% for f in foto %}<img src="{{ f }}" alt="Foto {{ forloop.counter }}">{% endfor %}</div>
+  {% endif %}
+
+  <h2>Firma del cliente</h2>
+  <div class="firma">
+    {% if firma %}<img src="{{ firma }}" alt="Firma"><br>{% endif %}
+    {% if r.firma_nome %}{{ r.firma_nome }}{% endif %}{% if r.firmato_il %} – {{ r.firmato_il|date:"d/m/Y H:i" }}{% endif %}
+    {% if not firma and not r.firma_nome %}Non firmato.{% endif %}
+  </div>
+
+  <p class="piede">Documento generato il {{ generato_il|date:"d/m/Y H:i" }} con AB Flow Rapportini.</p>
+</body>
+</html>

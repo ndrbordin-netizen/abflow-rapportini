@@ -1,0 +1,7 @@
+{% extends "admin/change_list.html" %}
+{% block object-tools-items %}
+  <li><a href="{% url 'ufficio:rapportini_riepilogo' %}">Riepilogo mensile</a></li>
+  <li><a href="{% url 'ufficio:rapportini_esporta' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">Esporta Excel (elenco filtrato)</a></li>
+  {% if da_approvare %}<li><a href="?stato__exact=inviato">Da approvare: {{ da_approvare }}</a></li>{% endif %}
+  {{ block.super }}
+{% endblock %}

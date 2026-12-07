@@ -1,0 +1,43 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'ufficio:index' %}">Home</a> › <a href="{% url 'ufficio:rapportini_rapportino_changelist' %}">Rapportini</a> › Riepilogo mensile</div>{% endblock %}
+{% block content %}
+<div id="content-main">
+  <form method="get" class="filtri-ufficio module" style="padding:12px">
+    <div><label for="mese">Mese</label><input type="month" id="mese" name="mese" value="{{ mese_valore }}"></div>
+    <div><label for="cliente">Cliente</label>
+      <select id="cliente" name="cliente" onchange="this.form.cantiere.value='';this.form.submit()"><option value="">Tutti</option>
+        {% for c in clienti %}<option value="{{ c.pk }}" {% if cliente_id == c.pk|stringformat:"s" %}selected{% endif %}>{{ c }}</option>{% endfor %}
+      </select></div>
+    <div><label for="cantiere">Cantiere</label>
+      <select id="cantiere" name="cantiere"><option value="">Tutti</option>
+        {% for c in cantieri %}<option value="{{ c.pk }}" {% if cantiere_id == c.pk|stringformat:"s" %}selected{% endif %}>{{ c }}{% if not cliente_id %} – {{ c.cliente }}{% endif %}</option>{% endfor %}
+      </select></div>
+    <div><label><input type="checkbox" name="solo_approvati" value="1" {% if solo_approvati %}checked{% endif %}> Solo approvati</label></div>
+    <div><button type="submit" class="button default">Mostra</button>
+      <a class="button" href="?{{ querystring }}{% if querystring %}&amp;{% endif %}formato=excel">Esporta Excel</a></div>
+  </form>
+
+  <p>{{ rip.rapportini }} rapportini {% if solo_approvati %}approvati{% else %}inviati o approvati{% endif %} ·
+     <strong>{{ rip.ore|floatformat:2 }} ore</strong> di lavoro · {{ rip.ore_mezzi|floatformat:2 }} ore mezzi ·
+     importo stimato <strong>{{ rip.importo|floatformat:2 }} €</strong></p>
+
+  {% for cliente in rip.clienti.values %}
+  <div class="module">
+    <h2>{{ cliente.nome }} — {{ cliente.ore|floatformat:2 }} h · {{ cliente.importo|floatformat:2 }} €</h2>
+    {% for cantiere in cliente.cantieri.values %}
+    <table class="riepilogo-tabella">
+      <caption style="text-align:left;padding:8px 8px 4px">{{ cantiere.nome }} <small>({{ cantiere.rapportini }} rapportini)</small></caption>
+      <thead><tr><th>Attività</th><th class="num">Ore</th><th>Quantità</th><th class="num">Tariffa</th><th class="num">Importo stimato</th></tr></thead>
+      <tbody>
+      {% for a in cantiere.attivita %}<tr><td>{{ a.nome }}</td><td class="num">{{ a.ore|floatformat:2 }}</td><td>{{ a.quantita_testo }}</td><td class="num">{% if a.tariffa is not None %}{{ a.tariffa|floatformat:2 }} €/h{% else %}—{% endif %}</td><td class="num">{% if a.importo is not None %}{{ a.importo|floatformat:2 }} €{% else %}—{% endif %}</td></tr>{% endfor %}
+      {% for nome, ore in cantiere.mezzi %}<tr><td>🚜 {{ nome }}</td><td class="num">{{ ore|floatformat:2 }}</td><td colspan="3">ore mezzo</td></tr>{% endfor %}
+      <tr class="totale"><td>Totale cantiere</td><td class="num">{{ cantiere.ore|floatformat:2 }}</td><td>mezzi {{ cantiere.ore_mezzi|floatformat:2 }} h</td><td></td><td class="num">{{ cantiere.importo|floatformat:2 }} €</td></tr>
+      </tbody>
+    </table>
+    {% endfor %}
+  </div>
+  {% empty %}
+  <p>Nessun rapportino in questo periodo.</p>
+  {% endfor %}
+</div>
+{% endblock %}
