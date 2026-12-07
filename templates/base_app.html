@@ -6,7 +6,12 @@
   <meta name="theme-color" content="{{ colore_primario }}">
   <title>{% block titolo %}Rapportini{% endblock %} – {% if azienda %}{{ azienda.ragione_sociale }}{% else %}AB Flow Rapportini{% endif %}</title>
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
-  {% block testa_pwa %}{% endblock %}
+  {% block testa_pwa %}
+  <link rel="manifest" href="{% url 'pwa:manifest' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/icone/apple-touch-icon.png' %}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  {% endblock %}
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <style>:root { --primario: {{ colore_primario }}; --secondario: {{ colore_secondario }}; }</style>
   {% block testa %}{% endblock %}
@@ -27,6 +32,7 @@
     {% for m in messages %}<div class="messaggio messaggio-{{ m.tags }}" role="alert">{{ m }}</div>{% endfor %}
     {% block contenuto %}{% endblock %}
   </main>
+  <script src="{% static 'js/app.js' %}"></script>
   {% block script %}{% endblock %}
 </body>
 </html>

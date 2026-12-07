@@ -1,0 +1,7 @@
+{% extends "base_app.html" %}
+{% block titolo %}Senza rete{% endblock %}
+{% block contenuto %}
+<h1>Senza rete</h1>
+<p>Questa pagina non è ancora disponibile sul telefono. I rapportini già compilati restano salvati e partono da soli quando torna la connessione.</p>
+<a class="btn btn-primario btn-grande" href="{% url 'pwa:home' %}">Torna ai miei rapportini</a>
+{% endblock %}

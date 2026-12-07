@@ -93,9 +93,12 @@ input:focus, select:focus, textarea:focus, .btn:focus-visible { outline: 3px sol
 
 .riga { display: grid; gap: 8px; align-items: end; padding: 10px 0; border-bottom: 1px dashed #D1D5DB; }
 .riga:last-of-type { border-bottom: 0; }
-.riga-attivita { grid-template-columns: 1fr 110px; }
-.riga-attivita .quantita { grid-column: 1 / 2; display: grid; grid-template-columns: 1fr 130px; gap: 8px; }
-.riga-due { grid-template-columns: 1fr 110px 52px; }
+.riga-attivita { grid-template-columns: 1fr 150px; }
+.riga-attivita .quantita { grid-column: 1 / 2; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.riga-attivita > div:last-child { justify-self: end; }
+.ore-passi { min-width: 0; }
+.ore-passi input { width: 100%; min-width: 0; padding: 0 4px; }
+.riga-due { grid-template-columns: 1fr 96px 52px; }
 .riga-materiale { grid-template-columns: 1fr 90px 90px 52px; }
 .riga label { margin-top: 0; font-size: 15px; }
 .ore-passi { display: flex; align-items: stretch; }
@@ -152,3 +155,5 @@ input:focus, select:focus, textarea:focus, .btn:focus-visible { outline: 3px sol
 .demo-utenti button { width: 100%; margin-bottom: 8px; justify-content: space-between; }
 .demo-utenti code { font-size: 15px; }
 .visualmente-nascosto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.riga > div, .riga .quantita > div { min-width: 0; }
+.riga select { text-overflow: ellipsis; }

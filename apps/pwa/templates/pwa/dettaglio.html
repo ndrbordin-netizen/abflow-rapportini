@@ -1,0 +1,69 @@
+{% extends "base_app.html" %}{% load l10n %}
+{% block titolo %}Rapportino {{ r.numero }}{% endblock %}
+{% block contenuto %}
+<p><a href="{% url 'pwa:home' %}">← I miei rapportini</a></p>
+<h1>Rapportino {% if r.progressivo %}n. {{ r.numero }}{% else %}(bozza){% endif %}</h1>
+<p><span class="stato stato-{{ r.stato }}">{{ r.get_stato_display }}</span></p>
+
+{% if r.stato == "da_correggere" and r.nota_ufficio %}
+<div class="messaggio messaggio-avviso"><strong>Da correggere:</strong> {{ r.nota_ufficio|linebreaksbr }}</div>
+{% endif %}
+
+<div class="scheda">
+  <table class="tabella-dati">
+    <tr><th>Data</th><td>{{ r.data|date:"d/m/Y" }}</td></tr>
+    <tr><th>Cliente</th><td>{{ r.cliente }}</td></tr>
+    <tr><th>Cantiere</th><td>{{ r.cantiere }}</td></tr>
+    <tr><th>Compilato da</th><td>{{ r.compilato_da }}</td></tr>
+    {% if r.inviato_il %}<tr><th>Inviato il</th><td>{{ r.inviato_il|date:"d/m/Y H:i" }}</td></tr>{% endif %}
+    {% if r.approvato_il %}<tr><th>Approvato il</th><td>{{ r.approvato_il|date:"d/m/Y H:i" }} da {{ r.approvato_da }}</td></tr>{% endif %}
+  </table>
+</div>
+
+<div class="scheda">
+  <h2>Attività svolte</h2>
+  <table class="tabella-dati">
+    {% for x in righe_attivita %}<tr><td>{{ x.attivita }}</td><td>{{ x.ore|floatformat:"-2" }} h</td><td>{% if x.quantita is not None %}{{ x.quantita|floatformat:"-2" }} {{ x.get_unita_display }}{% endif %}</td></tr>
+    {% empty %}<tr><td>Nessuna attività.</td></tr>{% endfor %}
+  </table>
+</div>
+
+{% if righe_operatori %}
+<div class="scheda"><h2>Operatori presenti</h2><table class="tabella-dati">
+  {% for x in righe_operatori %}<tr><td>{{ x.operatore }}</td><td>{{ x.ore|floatformat:"-2" }} h</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+
+{% if righe_mezzi %}
+<div class="scheda"><h2>Mezzi e attrezzature</h2><table class="tabella-dati">
+  {% for x in righe_mezzi %}<tr><td>{{ x.mezzo }}</td><td>{{ x.ore|floatformat:"-2" }} h</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+
+{% if righe_materiali %}
+<div class="scheda"><h2>Materiali</h2><table class="tabella-dati">
+  {% for x in righe_materiali %}<tr><td>{{ x.descrizione }}</td><td>{% if x.quantita is not None %}{{ x.quantita|floatformat:"-2" }} {{ x.unita }}{% endif %}</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+
+{% if r.note %}<div class="scheda"><h2>Note</h2><p>{{ r.note|linebreaksbr }}</p></div>{% endif %}
+
+{% if foto %}
+<div class="scheda"><h2>Foto</h2>
+  <div class="foto-griglia">{% for f in foto %}<figure><a href="{% url 'rapportini:file_foto' f.pk %}" target="_blank"><img src="{% url 'rapportini:file_foto' f.pk %}" alt="Foto {{ forloop.counter }}" ></a></figure>{% endfor %}</div>
+</div>
+{% endif %}
+
+{% if r.firma_immagine %}
+<div class="scheda"><h2>Firma</h2>
+  <img src="{% url 'rapportini:file_firma' r.pk %}" alt="Firma" style="max-width:100%;background:#fff;border:1px solid #ddd;border-radius:8px">
+  <p>{{ r.firma_nome }}{% if r.firmato_il %} · {{ r.firmato_il|date:"d/m/Y H:i" }}{% endif %}</p>
+</div>
+{% endif %}
+
+{% if r.lat and r.lng %}<p class="aiuto">Posizione: <a href="https://www.openstreetmap.org/?mlat={{ r.lat|unlocalize }}&amp;mlon={{ r.lng|unlocalize }}#map=17/{{ r.lat|unlocalize }}/{{ r.lng|unlocalize }}" target="_blank" rel="noopener">{{ r.lat|unlocalize }}, {{ r.lng|unlocalize }}</a></p>{% endif %}
+
+{% if puo_modificare %}
+<div class="barra-invio"><a class="btn btn-primario" href="{% url 'pwa:modifica' r.pk %}">{% if r.stato == "da_correggere" %}Correggi e reinvia{% else %}Continua la bozza{% endif %}</a></div>
+{% endif %}
+{% endblock %}

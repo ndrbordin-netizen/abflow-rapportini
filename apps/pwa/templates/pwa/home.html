@@ -1,15 +1,21 @@
 {% extends "base_app.html" %}
 {% block titolo %}I miei rapportini{% endblock %}
 {% block contenuto %}
-<h1>Ciao {{ user.first_name|default:user.username }}</h1>
-<h2>Ultimi 30 giorni</h2>
+<a class="btn btn-primario btn-grande" href="{% url 'pwa:nuovo' %}">+ Nuovo rapportino</a>
+
+<div id="elenco-coda" hidden style="margin-top:20px">
+  <h2>Sul telefono, da inviare</h2>
+  <ul class="elenco" id="lista-coda"></ul>
+</div>
+
+<h2 style="margin-top:24px">Ultimi 30 giorni</h2>
 {% if rapportini %}
 <ul class="elenco">
   {% for r in rapportini %}
-  <li><a href="#">
+  <li><a href="{% url 'pwa:dettaglio' r.pk %}">
     <strong>{{ r.data|date:"d/m/Y" }} · {{ r.cliente }}</strong>
     <span class="stato stato-{{ r.stato }}">{{ r.get_stato_display }}</span>
-    <span class="sotto">{{ r.cantiere }} · n. {{ r.numero }}</span>
+    <span class="sotto">{{ r.cantiere }} · {% if r.progressivo %}n. {{ r.numero }}{% else %}bozza{% endif %}{% if r.compilato_da_id != user.pk %} · {{ r.compilato_da }}{% endif %}</span>
   </a></li>
   {% endfor %}
 </ul>

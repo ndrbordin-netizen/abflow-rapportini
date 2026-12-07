@@ -1,0 +1,134 @@
+{% extends "base_app.html" %}{% load static %}
+{% block titolo %}{{ titolo }}{% endblock %}
+{% block contenuto %}
+<p><a href="{% url 'pwa:home' %}">← I miei rapportini</a></p>
+<h1>{{ titolo }}</h1>
+
+<div id="nota-ufficio" class="messaggio messaggio-avviso" hidden></div>
+<div id="esito" class="messaggio" role="alert" hidden></div>
+
+<form id="modulo" novalidate autocomplete="off">
+  <section class="scheda">
+    <h2>Dove e quando</h2>
+    <label for="campo-data">Data</label>
+    <input type="date" id="campo-data" required>
+    <label for="campo-cliente">Cliente</label>
+    <select id="campo-cliente" required></select>
+    <label for="campo-cantiere">Cantiere / appezzamento</label>
+    <select id="campo-cantiere" required disabled></select>
+  </section>
+
+  <section class="scheda">
+    <h2>Attività svolte</h2>
+    <div id="righe-attivita"></div>
+    <button type="button" class="btn btn-piccolo" data-aggiungi="attivita">+ Aggiungi attività</button>
+  </section>
+
+  <section class="scheda" id="sezione-operatori">
+    <h2>Operatori presenti</h2>
+    <p class="aiuto" id="aiuto-operatori"></p>
+    <div id="righe-operatori"></div>
+    <button type="button" class="btn btn-piccolo" data-aggiungi="operatore">+ Aggiungi operatore</button>
+  </section>
+
+  <section class="scheda">
+    <h2>Mezzi e attrezzature</h2>
+    <div id="righe-mezzo"></div>
+    <button type="button" class="btn btn-piccolo" data-aggiungi="mezzo">+ Aggiungi mezzo</button>
+  </section>
+
+  <section class="scheda">
+    <h2>Materiali usati <small class="aiuto">(facoltativo)</small></h2>
+    <div id="righe-materiale"></div>
+    <button type="button" class="btn btn-piccolo" data-aggiungi="materiale">+ Aggiungi materiale</button>
+  </section>
+
+  <section class="scheda">
+    <h2>Note</h2>
+    <label for="campo-note" class="visualmente-nascosto">Note</label>
+    <textarea id="campo-note" placeholder="Annotazioni sul lavoro svolto"></textarea>
+  </section>
+
+  <section class="scheda">
+    <h2>Foto <small class="aiuto" id="conteggio-foto"></small></h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <label class="btn btn-piccolo" style="margin:0">📷 Scatta foto
+        <input type="file" id="foto-fotocamera" accept="image/*" capture="environment" class="visualmente-nascosto">
+      </label>
+      <label class="btn btn-piccolo" style="margin:0">🖼️ Dalla galleria
+        <input type="file" id="foto-galleria" accept="image/*" multiple class="visualmente-nascosto">
+      </label>
+    </div>
+    <p class="aiuto" id="foto-stato" aria-live="polite"></p>
+    <div class="foto-griglia" id="griglia-foto"></div>
+  </section>
+
+  <section class="scheda">
+    <h2>Posizione</h2>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:500">
+      <input type="checkbox" id="campo-gps" checked style="width:28px;height:28px"> Rileva la posizione GPS al salvataggio
+    </label>
+    <p class="aiuto" id="gps-stato"></p>
+  </section>
+
+  <section class="scheda">
+    <h2>Firma del cliente <small class="aiuto" id="firma-obbligo"></small></h2>
+    <div id="firma-esistente" hidden>
+      <img id="firma-esistente-img" alt="Firma già raccolta" style="max-width:100%;background:#fff;border:1px solid #ddd;border-radius:8px">
+      <button type="button" class="btn btn-piccolo" id="firma-rifai">Rifai la firma</button>
+    </div>
+    <div id="firma-nuova">
+      <canvas id="firma-area" class="firma-area" aria-label="Riquadro per la firma"></canvas>
+      <button type="button" class="btn btn-piccolo btn-testo" id="firma-cancella">Cancella firma</button>
+    </div>
+    <label for="campo-firma-nome">Nome di chi firma</label>
+    <input type="text" id="campo-firma-nome" autocomplete="name">
+  </section>
+</form>
+
+<div class="barra-invio">
+  <button type="button" class="btn" id="btn-bozza">Salva bozza</button>
+  <button type="button" class="btn btn-primario" id="btn-invia">Invia</button>
+</div>
+
+<template id="tpl-attivita">
+  <div class="riga riga-attivita">
+    <div><label>Attività</label><select class="r-attivita"></select></div>
+    <div><label>Ore</label><div class="ore-passi"><button type="button" data-passo="-0.25" aria-label="Meno un quarto d'ora">−</button><input type="number" class="r-ore" inputmode="decimal" step="0.25" min="0.25" max="24" value="1"><button type="button" data-passo="0.25" aria-label="Più un quarto d'ora">+</button></div></div>
+    <div class="quantita">
+      <div><label>Quantità</label><input type="number" class="r-quantita" inputmode="decimal" step="0.01" min="0"></div>
+      <div><label>Unità</label><select class="r-unita"></select></div>
+    </div>
+    <div><button type="button" class="btn btn-elimina r-rimuovi" aria-label="Rimuovi attività">✕</button></div>
+  </div>
+</template>
+<template id="tpl-operatore">
+  <div class="riga riga-due">
+    <div><label>Operatore</label><select class="r-operatore"></select></div>
+    <div><label>Ore</label><input type="number" class="r-ore" inputmode="decimal" step="0.25" min="0.25" max="24" value="8"></div>
+    <div><button type="button" class="btn btn-elimina r-rimuovi" aria-label="Rimuovi operatore">✕</button></div>
+  </div>
+</template>
+<template id="tpl-mezzo">
+  <div class="riga riga-due">
+    <div><label>Mezzo</label><select class="r-mezzo"></select></div>
+    <div><label>Ore</label><input type="number" class="r-ore" inputmode="decimal" step="0.25" min="0.25" max="24" value="1"></div>
+    <div><button type="button" class="btn btn-elimina r-rimuovi" aria-label="Rimuovi mezzo">✕</button></div>
+  </div>
+</template>
+<template id="tpl-materiale">
+  <div class="riga riga-materiale">
+    <div><label>Descrizione</label><input type="text" class="r-descrizione"></div>
+    <div><label>Quantità</label><input type="number" class="r-quantita" inputmode="decimal" step="0.01" min="0"></div>
+    <div><label>Unità</label><input type="text" class="r-unita" placeholder="kg, l…"></div>
+    <div><button type="button" class="btn btn-elimina r-rimuovi" aria-label="Rimuovi materiale">✕</button></div>
+  </div>
+</template>
+
+{{ conf|json_script:"conf-rapportino" }}
+{% endblock %}
+{% block script %}
+<script src="{% static 'js/foto.js' %}"></script>
+<script src="{% static 'js/firma.js' %}"></script>
+<script src="{% static 'js/modulo.js' %}"></script>
+{% endblock %}

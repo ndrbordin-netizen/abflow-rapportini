@@ -24,6 +24,9 @@ CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get("CSRF_TRUSTED_ORIGINS"
 
 DEMO_MODE = env_bool("DEMO_MODE", False)
 
+# Cambia a ogni deploy (Render imposta RENDER_GIT_COMMIT): aggiorna la cache della PWA.
+VERSIONE_APP = (os.environ.get("RENDER_GIT_COMMIT") or os.environ.get("VERSIONE_APP") or "sviluppo")[:12]
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
