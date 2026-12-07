@@ -1,0 +1,20 @@
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("../fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("../fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 700; font-display: swap; src: url("../fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+:root { --font-family-primary: "Inter", system-ui, sans-serif; }
+#site-name, h1, #content h1, .module h2, .module caption { font-family: "Space Grotesk", "Inter", sans-serif; }
+#site-name a { display: inline-flex; align-items: center; gap: 10px; }
+.logo-azienda { height: 32px; background: #fff; border-radius: 4px; padding: 2px; }
+.banner-demo-admin { background: #C2571A; color: #fff; font-weight: 600; padding: 4px 12px; border-radius: 4px; margin-left: 16px; }
+.stato { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.stato-bozza { background: #E5E7EB; color: #111827; }
+.stato-inviato { background: #DBEAFE; color: #1E3A8A; }
+.stato-approvato { background: #D1FAE5; color: #065F46; }
+.stato-da_correggere { background: #FEE2E2; color: #7F1D1D; }
+.riepilogo-tabella { width: 100%; margin-bottom: 24px; }
+.riepilogo-tabella td.num, .riepilogo-tabella th.num { text-align: right; white-space: nowrap; }
+.riepilogo-tabella tr.totale td { font-weight: 700; border-top: 2px solid var(--primary); }
+.filtri-ufficio { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 16px; }
+.filtri-ufficio label { display: block; font-weight: 600; margin-bottom: 4px; }
+.pulsanti-azione { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+.pulsanti-azione .button, .pulsanti-azione button { padding: 10px 16px; }

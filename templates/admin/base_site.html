@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}{% load static %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:"Rapportini" }}{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+<style>
+  :root, html[data-theme="light"], html[data-theme="dark"] {
+    --primary: {{ colore_primario }};
+    --secondary: {{ colore_primario }};
+    --header-bg: {{ colore_primario }};
+    --header-link-color: #fff;
+    --header-branding-color: #fff;
+    --header-color: #e5e7eb;
+    --breadcrumbs-bg: {{ colore_secondario }};
+    --button-bg: {{ colore_secondario }};
+    --button-hover-bg: {{ colore_primario }};
+    --default-button-bg: {{ colore_primario }};
+    --default-button-hover-bg: {{ colore_secondario }};
+    --link-selected-fg: {{ colore_secondario }};
+  }
+</style>
+{% endblock %}
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">{% if azienda.logo %}<img src="{% url 'rapportini:file_logo' %}" alt="" class="logo-azienda">{% endif %}{{ site_header|default:"Rapportini" }}</a></div>
+{% if DEMO_MODE %}<div class="banner-demo-admin">Versione dimostrativa – i dati vengono azzerati ogni notte</div>{% endif %}
+{% endblock %}
+{% block nav-global %}{% endblock %}

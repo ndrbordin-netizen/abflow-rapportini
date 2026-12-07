@@ -1,0 +1,154 @@
+/* AB Flow Rapportini – app operatori. Pensata per l'aperto e per i guanti:
+   pulsanti alti almeno 48 px, testo almeno 16 px, contrasto alto. */
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("../fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 500; font-display: swap; src: url("../fonts/inter-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("../fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 500; font-display: swap; src: url("../fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 700; font-display: swap; src: url("../fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  --primario: #1B2A41;
+  --secondario: #C2571A;
+  --sfondo: #F4F6F8;
+  --testo: #111827;
+  --testo-tenue: #4B5563;
+  --bordo: #9CA3AF;
+  --carta: #FFFFFF;
+  --errore: #B42318;
+  --ok: #1E7B34;
+  --avviso: #8A5A00;
+  --raggio: 10px;
+  --tocco: 52px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--testo);
+  background: var(--sfondo);
+}
+h1, h2, h3 { font-family: "Space Grotesk", "Inter", sans-serif; line-height: 1.2; margin: 0 0 .5em; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.2rem; }
+a { color: var(--primario); }
+
+.banner-demo {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--secondario); color: #fff; text-align: center;
+  font-weight: 600; font-size: 15px; padding: 6px 12px;
+}
+.barra {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: 12px;
+  background: var(--primario); color: #fff;
+  padding: 10px 16px; min-height: 56px;
+}
+.banner-demo + .barra { top: 32px; }
+.barra a { color: #fff; text-decoration: none; }
+.barra .titolo { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.1rem; flex: 1; }
+.barra .logo { height: 32px; width: auto; background: #fff; border-radius: 6px; padding: 2px; }
+.coda {
+  display: none; background: var(--secondario); color: #fff; border-radius: 999px;
+  padding: 4px 12px; font-weight: 600; font-size: 15px; white-space: nowrap;
+}
+.coda.visibile { display: inline-block; }
+.rete-assente { background: #fde68a; color: #3d2c00; text-align: center; padding: 6px; font-weight: 600; display: none; }
+.rete-assente.visibile { display: block; }
+
+main { max-width: 720px; margin: 0 auto; padding: 16px 16px 120px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--tocco); padding: 0 20px;
+  font: 600 17px/1 "Inter", sans-serif;
+  border-radius: var(--raggio); border: 2px solid var(--primario);
+  background: var(--carta); color: var(--primario);
+  text-decoration: none; cursor: pointer; touch-action: manipulation;
+}
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn-primario { background: var(--secondario); border-color: var(--secondario); color: #fff; }
+.btn-scuro { background: var(--primario); color: #fff; }
+.btn-grande { width: 100%; min-height: 72px; font-size: 20px; }
+.btn-piccolo { min-height: 48px; padding: 0 14px; font-size: 16px; }
+.btn-testo { border-color: transparent; background: transparent; text-decoration: underline; }
+.btn-elimina { border-color: var(--errore); color: var(--errore); min-width: 48px; padding: 0 12px; }
+
+.scheda { background: var(--carta); border-radius: var(--raggio); padding: 16px; margin-bottom: 14px; border: 1px solid #E5E7EB; }
+.scheda h2 { display: flex; align-items: center; justify-content: space-between; }
+
+label, .etichetta { display: block; font-weight: 600; margin: 12px 0 6px; }
+input[type=text], input[type=email], input[type=password], input[type=number], input[type=date],
+select, textarea {
+  width: 100%; min-height: var(--tocco); padding: 10px 12px;
+  font: 400 17px "Inter", sans-serif; color: var(--testo);
+  background: #fff; border: 2px solid var(--bordo); border-radius: var(--raggio);
+}
+textarea { min-height: 110px; resize: vertical; }
+input:focus, select:focus, textarea:focus, .btn:focus-visible { outline: 3px solid var(--secondario); outline-offset: 2px; }
+.aiuto { color: var(--testo-tenue); font-size: 15px; margin: 4px 0 0; }
+
+.riga { display: grid; gap: 8px; align-items: end; padding: 10px 0; border-bottom: 1px dashed #D1D5DB; }
+.riga:last-of-type { border-bottom: 0; }
+.riga-attivita { grid-template-columns: 1fr 110px; }
+.riga-attivita .quantita { grid-column: 1 / 2; display: grid; grid-template-columns: 1fr 130px; gap: 8px; }
+.riga-due { grid-template-columns: 1fr 110px 52px; }
+.riga-materiale { grid-template-columns: 1fr 90px 90px 52px; }
+.riga label { margin-top: 0; font-size: 15px; }
+.ore-passi { display: flex; align-items: stretch; }
+.ore-passi input { text-align: center; border-radius: 0; border-left: 0; border-right: 0; min-width: 0; }
+.ore-passi button { min-width: 44px; border: 2px solid var(--bordo); background: #E5E7EB; font-size: 22px; font-weight: 700; color: var(--testo); }
+.ore-passi button:first-child { border-radius: var(--raggio) 0 0 var(--raggio); }
+.ore-passi button:last-child { border-radius: 0 var(--raggio) var(--raggio) 0; }
+
+.foto-griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
+.foto-griglia figure { margin: 0; position: relative; }
+.foto-griglia img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; }
+.foto-griglia button { position: absolute; top: 4px; right: 4px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(0,0,0,.7); color: #fff; font-size: 20px; }
+
+.firma-area { background: #fff; border: 2px dashed var(--bordo); border-radius: var(--raggio); touch-action: none; width: 100%; height: 200px; display: block; }
+
+.barra-invio {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: flex; gap: 10px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: var(--carta); border-top: 2px solid #D1D5DB;
+}
+.barra-invio .btn { flex: 1; }
+
+.elenco { list-style: none; padding: 0; margin: 0; }
+.elenco li a {
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center;
+  background: var(--carta); border: 1px solid #E5E7EB; border-radius: var(--raggio);
+  padding: 12px 14px; margin-bottom: 8px; text-decoration: none; color: var(--testo); min-height: 64px;
+}
+.elenco .sotto { color: var(--testo-tenue); font-size: 15px; grid-column: 1 / 2; }
+
+.stato { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.stato-bozza { background: #E5E7EB; color: #111827; }
+.stato-inviato { background: #DBEAFE; color: #1E3A8A; }
+.stato-approvato { background: #D1FAE5; color: #065F46; }
+.stato-da_correggere { background: #FEE2E2; color: #7F1D1D; }
+.stato-in_coda { background: #FEF3C7; color: #78350F; }
+
+.messaggio { padding: 12px 14px; border-radius: var(--raggio); margin-bottom: 14px; font-weight: 500; }
+.messaggio-errore, .errorlist { background: #FEE2E2; color: #7F1D1D; }
+.messaggio-ok, .messaggio-success { background: #D1FAE5; color: #065F46; }
+.messaggio-avviso, .messaggio-warning { background: #FEF3C7; color: #78350F; }
+.errorlist { list-style: none; padding: 10px 14px; border-radius: var(--raggio); }
+
+.vuoto { text-align: center; color: var(--testo-tenue); padding: 30px 0; }
+.tabella-dati { width: 100%; border-collapse: collapse; }
+.tabella-dati th, .tabella-dati td { text-align: left; padding: 8px 4px; border-bottom: 1px solid #E5E7EB; vertical-align: top; }
+.tabella-dati th { color: var(--testo-tenue); font-weight: 600; font-size: 15px; }
+
+/* Accesso */
+.accesso { max-width: 420px; margin: 0 auto; padding: 32px 16px; }
+.accesso .logo-grande { display: block; height: 64px; margin: 0 auto 16px; }
+.accesso h1 { text-align: center; }
+.demo-utenti { margin-top: 20px; }
+.demo-utenti button { width: 100%; margin-bottom: 8px; justify-content: space-between; }
+.demo-utenti code { font-size: 15px; }
+.visualmente-nascosto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

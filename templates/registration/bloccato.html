@@ -1,0 +1,10 @@
+{% extends "base_app.html" %}
+{% block titolo %}Accesso bloccato{% endblock %}
+{% block barra %}{% endblock %}
+{% block contenuto %}
+<div class="accesso">
+  <h1>Accesso bloccato</h1>
+  <div class="messaggio messaggio-errore">Troppi tentativi di accesso falliti. Riprova tra un'ora o chiedi all'ufficio di sbloccare l'account.</div>
+  <a class="btn" href="{% url 'accedi' %}">Torna all'accesso</a>
+</div>
+{% endblock %}

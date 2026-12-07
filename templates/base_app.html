@@ -1,0 +1,32 @@
+{% load static %}<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="{{ colore_primario }}">
+  <title>{% block titolo %}Rapportini{% endblock %} – {% if azienda %}{{ azienda.ragione_sociale }}{% else %}AB Flow Rapportini{% endif %}</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  {% block testa_pwa %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <style>:root { --primario: {{ colore_primario }}; --secondario: {{ colore_secondario }}; }</style>
+  {% block testa %}{% endblock %}
+</head>
+<body>
+  {% if DEMO_MODE %}<div class="banner-demo" role="status">Versione dimostrativa – i dati vengono azzerati ogni notte</div>{% endif %}
+  {% block barra %}
+  <header class="barra">
+    <a href="{% url 'smista' %}" class="titolo">{% if azienda.logo %}<img class="logo" src="{% url 'rapportini:file_logo' %}" alt="">{% endif %} {% if azienda %}{{ azienda.ragione_sociale }}{% else %}Rapportini{% endif %}</a>
+    <span class="coda" id="indicatore-coda" aria-live="polite"></span>
+    {% if user.is_authenticated %}
+    <form method="post" action="{% url 'esci' %}">{% csrf_token %}<button class="btn btn-piccolo btn-scuro" type="submit">Esci</button></form>
+    {% endif %}
+  </header>
+  <div class="rete-assente" id="avviso-rete" role="status">Senza rete: i rapportini restano sul telefono e partono da soli quando torna la connessione.</div>
+  {% endblock %}
+  <main>
+    {% for m in messages %}<div class="messaggio messaggio-{{ m.tags }}" role="alert">{{ m }}</div>{% endfor %}
+    {% block contenuto %}{% endblock %}
+  </main>
+  {% block script %}{% endblock %}
+</body>
+</html>

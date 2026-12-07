@@ -1,0 +1,40 @@
+{% extends "base_app.html" %}{% load static %}
+{% block titolo %}Accedi{% endblock %}
+{% block barra %}{% endblock %}
+{% block contenuto %}
+<div class="accesso">
+  <img class="logo-grande" src="{% static 'img/logo-abflow.svg' %}" alt="AB Flow">
+  <h1>Rapportini</h1>
+  {% if form.errors %}<div class="messaggio messaggio-errore" role="alert">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+  <form method="post" class="scheda" id="form-accesso">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="id_username">{{ form.username.label }}</label>
+    {{ form.username }}
+    <label for="id_password">{{ form.password.label }}</label>
+    {{ form.password }}
+    <p class="aiuto">Resti connesso su questo dispositivo finché non premi «Esci».</p>
+    <button class="btn btn-primario btn-grande" type="submit" style="margin-top:12px">Accedi</button>
+  </form>
+  {% if utenti_demo %}
+  <div class="scheda demo-utenti">
+    <h2>Prova la demo</h2>
+    <p class="aiuto" style="margin-bottom:10px">Tocca un utente di prova per entrare.</p>
+    {% for u in utenti_demo %}
+    <button type="button" class="btn" data-email="{{ u.email }}" data-password="{{ u.password }}">
+      <span>{{ u.ruolo }}</span><code>{{ u.email }} / {{ u.password }}</code>
+    </button>
+    {% endfor %}
+  </div>
+  <script>
+    document.querySelectorAll(".demo-utenti button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        document.getElementById("id_username").value = b.dataset.email;
+        document.getElementById("id_password").value = b.dataset.password;
+        document.getElementById("form-accesso").submit();
+      });
+    });
+  </script>
+  {% endif %}
+</div>
+{% endblock %}

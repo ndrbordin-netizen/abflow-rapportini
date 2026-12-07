@@ -1,0 +1,19 @@
+{% extends "base_app.html" %}
+{% block titolo %}I miei rapportini{% endblock %}
+{% block contenuto %}
+<h1>Ciao {{ user.first_name|default:user.username }}</h1>
+<h2>Ultimi 30 giorni</h2>
+{% if rapportini %}
+<ul class="elenco">
+  {% for r in rapportini %}
+  <li><a href="#">
+    <strong>{{ r.data|date:"d/m/Y" }} · {{ r.cliente }}</strong>
+    <span class="stato stato-{{ r.stato }}">{{ r.get_stato_display }}</span>
+    <span class="sotto">{{ r.cantiere }} · n. {{ r.numero }}</span>
+  </a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="vuoto">Nessun rapportino negli ultimi 30 giorni.</p>
+{% endif %}
+{% endblock %}

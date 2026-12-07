@@ -1,0 +1,22 @@
+import os
+
+from .base import *  # noqa: F401,F403
+
+DEBUG = False
+if SECRET_KEY.startswith("solo-per-sviluppo"):  # noqa: F405
+    raise RuntimeError("Imposta la variabile SECRET_KEY in produzione.")
+
+render_host = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if render_host:
+    ALLOWED_HOSTS.append(render_host)  # noqa: F405
+    CSRF_TRUSTED_ORIGINS.append(f"https://{render_host}")  # noqa: F405
+
+# HTTPS obbligatorio.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+SECURE_HSTS_SECONDS = 60 * 60 * 24 * 365
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
