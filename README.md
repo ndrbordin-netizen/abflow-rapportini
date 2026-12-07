@@ -54,13 +54,24 @@ I test di isolamento tra aziende sono in `apps/aziende/tests/` e `apps/ufficio/t
 ```bash
 python manage.py seed_demo                 # crea «Cascina Esempio – Servizi Agricoli»
 DEMO_MODE=true python manage.py runserver  # banner, utenti di prova in pagina di accesso, max 3 foto
-DEMO_MODE=true python manage.py reset_demo # azzera e ricrea (lo fa il cron su Render ogni notte)
+DEMO_MODE=true python manage.py reset_demo # azzera e ricrea (lo fa il cron ogni notte)
 ```
 
 Utenti di prova (password `demo`): `ufficio@demo.abflow.it` (titolare), `operatore@demo.abflow.it`
 (operatore), `caposquadra@demo.abflow.it`, `luca@demo.abflow.it`, `giulia@demo.abflow.it`.
 In modalità demo le loro password non si possono cambiare e gli account non si possono cancellare.
 `reset_demo` rifiuta di partire se `DEMO_MODE` non è `true` (salvo `--forza`).
+
+## Pubblicazione della demo su un server Aruba
+
+Per un VPS Linux (Aruba Cloud o simili) c'è tutto in `deploy/aruba/`: Docker Compose con Caddy
+(HTTPS automatico), PostgreSQL, l'app e un contenitore che azzera la demo ogni notte alle 03:00 ora
+italiana. Foto e firme restano su un volume del server, senza S3. Istruzioni passo passo in
+[deploy/aruba/LEGGIMI.md](deploy/aruba/LEGGIMI.md); in breve, sul server:
+
+```bash
+sudo ./deploy/aruba/installa.sh rapportini.abflow.it
+```
 
 ## Pubblicazione su Render
 

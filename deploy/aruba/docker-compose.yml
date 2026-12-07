@@ -1,0 +1,84 @@
+# AB Flow Rapportini – demo sul server Aruba (VPS Linux con Docker).
+# Avvio: docker compose up -d --build   (dalla cartella deploy/aruba, con il file .env compilato)
+name: rapportini
+
+x-log: &log
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+x-app: &app
+  build: { context: ../.. }
+  image: abflow-rapportini
+  restart: unless-stopped
+  init: true
+  env_file: .env
+  environment:
+    DJANGO_SETTINGS_MODULE: config.settings.prod
+    DATABASE_URL: postgres://rapportini:${POSTGRES_PASSWORD}@db:5432/rapportini
+    ALLOWED_HOSTS: ${DOMINIO}
+    CSRF_TRUSTED_ORIGINS: https://${DOMINIO}
+  volumes:
+    - media:/app/media
+  depends_on:
+    db: { condition: service_healthy }
+  <<: *log
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rapportini
+      POSTGRES_DB: rapportini
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?manca POSTGRES_PASSWORD nel file .env}
+    # Impostazioni leggere: basta un VPS da 1-2 GB di RAM.
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=30"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rapportini -d rapportini"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    <<: *log
+
+  web:
+    <<: *app
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/salute/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 120s
+      retries: 3
+
+  # Azzera la demo ogni notte alle 03:00 ora italiana.
+  cron:
+    <<: *app
+    command: ["python", "manage.py", "cron_demo", "--ora", "03:00"]
+    depends_on:
+      web: { condition: service_healthy }
+
+  # HTTPS automatico (certificato Let's Encrypt) davanti a Django.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMINIO: ${DOMINIO:?manca DOMINIO nel file .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+    <<: *log
+
+volumes:
+  pgdata:
+  media:
+  caddy_data:
+  caddy_config:

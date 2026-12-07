@@ -7,3 +7,5 @@ db.sqlite3
 __pycache__
 *.pyc
 e2e
+deploy
+**/.env

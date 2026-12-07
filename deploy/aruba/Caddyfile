@@ -1,0 +1,9 @@
+# Caddy ottiene e rinnova da solo il certificato HTTPS (Let's Encrypt) per il dominio in .env.
+{$DOMINIO} {
+	encode zstd gzip
+	reverse_proxy web:8000
+	# Fino a 10 foto per rapportino, già compresse sul telefono.
+	request_body {
+		max_size 40MB
+	}
+}

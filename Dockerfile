@@ -1,4 +1,4 @@
-# AB Flow Rapportini – immagine per Render (web service e cron job).
+# AB Flow Rapportini – immagine per Render e per il server Aruba (web, cron della demo).
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -18,6 +18,7 @@ RUN pip install -r requirements.txt
 COPY . .
 # collectstatic non usa il database: basta una chiave qualsiasi in fase di build.
 RUN SECRET_KEY=build-solo-per-collectstatic python manage.py collectstatic --noinput \
+    && mkdir -p /app/media \
     && chmod +x avvio.sh \
     && useradd --create-home app && chown -R app /app
 USER app
